@@ -14,7 +14,7 @@ import numpy as np
 
 mp.mp.dps = 250
 
-ROOT = "/Users/ivanbesevic/Documents/work/planar-n-vortex-equilibria"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
 def vortex_residual_mp(xs, ys):

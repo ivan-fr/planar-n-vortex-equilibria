@@ -19,7 +19,7 @@ import numpy as np
 
 mp.mp.dps = 120
 
-ROOT = "/Users/ivanbesevic/Documents/work/planar-n-vortex-equilibria"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 LEAN_DIR = os.path.join(ROOT, "lean", "PlanarVortex")
 
 

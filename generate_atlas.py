@@ -1,6 +1,6 @@
 import numpy as np
 import mpmath as mp
-import json, time
+import json, os, time
 
 mp.mp.dps = 120
 
@@ -240,6 +240,6 @@ atlas = {}
 for N, tr, sd in [(5, 2000, 1), (6, 4000, 2), (7, 8000, 3), (8, 25000, 4), (9, 40000, 5)]:
     atlas[str(N)] = build_atlas(N, tr, sd)
 
-with open("/Users/ivanbesevic/Documents/work/planar-n-vortex-equilibria/atlas_n5_n9.json", "w") as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "atlas_n5_n9.json"), "w") as f:
     json.dump(atlas, f, indent=2)
 print("Saved atlas_n5_n9.json!")
