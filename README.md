@@ -1,6 +1,7 @@
 # Machine-Certified Planar $N$-Vortex Relative Equilibria
 
 [![Verification CI](https://github.com/ivan-fr/planar-n-vortex-equilibria/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/planar-n-vortex-equilibria/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24689044.svg)](https://doi.org/10.5281/zenodo.24689044)
 
 End-to-end formally verified study of **planar point-vortex relative equilibria**
 
@@ -53,7 +54,7 @@ In [`src/main.rs`](src/main.rs), birational infinity-free coordinates $t = u(q^m
 
 * **Unconditionally complete in Lean 4:** $N = 3$ identical vortices (`complete_classification_N3`, all complex solutions) and all-$N$ collinear ordering chambers (`collinear_exact_factorial_all_N`, unique solution per chamber for all $\Gamma \in \mathbb{R}_{>0}^N$).
 * **Certified 100% complete in Rust (`pandsysroots 0.34.0`):** 13/14 birational polynomial subsystems (`cert == bound`).
-* **Certified lower bounds + persistence in Lean 4 ($N = 5..9$):** The 78 certified crystals (+ exact $D_7$ at $N=7$) match the complete published census of identical-vortex relative equilibria (Aref–Vainchtein 1998; Aref–Newton–Stremler–Tokieda–Vainchtein 2003; Hampton–Moeckel 2009), and our Lean 4 theorems formally certify existence, nondegeneracy, pairwise $O(2)$-distinctness, strict $C_1$ chirality, and simultaneous open-neighborhood persistence; global non-existence of undiscovered $N \ge 5$ crystals outside these 78 (+ $D_7$) is not claimed inside Lean 4.
+* **Certified lower bounds + persistence in Lean 4 ($N = 5..9$):** The 78 certified crystals (+ exact $D_7$ at $N=7$) match the known numerical counts from published explorations of identical-vortex relative equilibria (Aref–Vainchtein 1998; Aref–Newton–Stremler–Tokieda–Vainchtein 2003; Dirksen 2012), which are themselves numerical lower bounds rather than proven classifications for $N \ge 5$. Our Lean 4 theorems formally certify existence, nondegeneracy, pairwise $O(2)$-distinctness, strict $C_1$ chirality, and simultaneous open-neighborhood persistence; global completeness for $N \ge 5$ remains an open conjecture and is not claimed.
 
 ---
 
