@@ -1,0 +1,448 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,hyperref,xcolor,microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Disc}{\operatorname{Disc}}
+\newcommand{\Res}{\operatorname{Res}}
+
+\title[Machine-Certified Planar $N$-Vortex Relative Equilibria]{%
+Machine-Certified Planar $N$-Vortex Relative Equilibria:\\
+Exact All-$N$ Theory, Kelvin--Thomson Degeneracies,\\
+Homotopy-Free Polynomial Certification, and a Pure Lean 4\\
+Atlas with Chirality and Persistence for $N = 5, 6, 7, 8, 9$}
+
+\author{Ivan Besevic}
+\date{November 2026}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, end-to-end formally verified study of planar point-vortex relative
+equilibria
+\begin{equation}\label{eq:vortex-abs}
+  \sum_{\substack{j = 1 \\ j \neq i}}^{N} \frac{\Gamma_j}{z_i - z_j}
+  = \omega \bar{z}_i, \qquad i = 1, \dots, N,
+\end{equation}
+combining exact all-$N$ algebraic-analytic theory in Lean 4, homotopy-free polynomial system
+certification via \texttt{pandsysroots~0.34.0} and \texttt{pandroots~0.31.0}, and pure kernel-checked
+Krawczyk--Banach certification directly on the literal rational $2N$-dimensional Cartesian equations
+(containing no square roots).
+Our Lean~4 development (\texttt{PlanarVortex}, Lean~4.36.0 / Mathlib4, zero \texttt{sorry}, zero
+\texttt{admit}, zero custom axioms, zero \texttt{native\_decide}, depending exclusively on
+\texttt{[propext, Classical.choice, Quot.sound]}) establishes five main contributions:
+\begin{enumerate}
+  \item \textbf{Exact All-$N$ Theory and Generating-Polynomial Equivalence:}
+    Equivalence of real and complex formulations, universal conservation of center of vorticity
+    and angular impulse, exact $(2N-1)\to 2N$ rotational Noether gauge reconstruction, and the
+    generating-polynomial characterization $p''(z_i) = 2 \bar{z}_i p'(z_i)$ for
+    $p(z) = \prod_{i=1}^N (z - z_i)$.
+  \item \textbf{Exact Families, Kelvin--Thomson Degeneracies ($N=7,10$), and Unconditional $N=3$ Classification:}
+    Formal proofs that the regular $N$-gon ($N \ge 2$) and centered $M$-gon ($N = M + 1 \ge 3$)
+    are relative equilibria for all $N$; a universal second-difference proof of the Fourier-mode
+    identity $\sum_{j=1}^{N-1} \frac{1-\zeta^{pj}}{(1-\zeta^j)^2} = \frac{(p-2)(p-N)}{2}$,
+    yielding explicit non-rotational kernel vectors for both the regular heptagon ($N=7$, $D_7$)
+    and centered nonagon ($N=10$, $D_9$); and a complete unconditional all-complex classification
+    of $N=3$ identical vortices (exclusively equilateral $D_3$ or collinear $H_3$).
+  \item \textbf{All-$N$ Positive-Circulation Theorems:}
+    A four-line double Cauchy--Schwarz proof that every outer real stagnation point of any
+    positive-circulation collinear equilibrium is a strictly nondegenerate hyperbolic saddle
+    ($S = \sum_j \Gamma_j/(x^* - x_j)^2 > 1$, Hessian determinant $1 - S^2 < 0$), and a complete
+    formal proof of the Moulton--O'Neil--Aref theorem establishing existence and uniqueness of a
+    collinear relative equilibrium in every one of the $N!$ ordering chambers for all $N \ge 2$
+    and all $\Gamma \in \R_{>0}^N$ (a super-exponential $\ge N!/2$ unoriented lower bound,
+    companion to Xue's November~2026 $N^{2N}$ generic upper bound).
+  \item \textbf{Machine-Certified Pure Lean 4 Atlas for $N = 5, 6, 7, 8, 9$ (78 Nondegenerate Crystals + $D_7$):}
+    Simultaneous existence, strict $(2N-1)\times(2N-1)$ Jacobian invertibility, and pairwise
+    non-similarity modulo $O(2)\times S_N$ (via 870 kernel-checked squared-radius pigeonhole cuts)
+    for all $5 + 8 + 11 + 19 + 35 = 78$ nondegenerate identical-vortex crystals across
+    $N = 5, 6, 7, 8, 9$ (plus exact $D_7$ at $N=7$, giving $12$ classes and separating the famous
+    close pair $V_{7,08}/V_{7,09}$ with $|\Delta E| \approx 7.285 \times 10^{-6}$).
+  \item \textbf{Formal Asymmetry, Strict Chirality, and Circulation-Perturbation Persistence:}
+    First formal Lean~4 proofs of strict asymmetry ($C_1$, $|O(2)| = 1$) and strict chirality
+    (non-superimposability on mirror image under $SO(2)\times S_N$) for Aref and Vainchtein's
+    1998 \emph{Nature} asymmetric $8$-vortex crystal ($V_{8,14}$) and all four asymmetric
+    $9$-vortex crystals ($V_{9,06}, V_{9,14}, V_{9,23}, V_{9,29}$). Using quarter-contraction
+    headroom, every certified crystal persists in an explicit open neighborhood
+    $\Gamma \in B_\varepsilon(\mathbf{1}) \subset \R_{>0}^N$, formally breaking the $1:1$
+    $SO(2):O(2)$ ratio: for all $\Gamma \in B_\varepsilon(\mathbf{1})$, at least $19$ $O(2)$
+    and $20$ oriented $SO(2)$ classes exist at $N=8$, and at least $35$ $O(2)$ and $39$ oriented
+    $SO(2)$ classes exist at $N=9$.
+\end{enumerate}
+Independent verification is provided by \texttt{pandsysroots~0.34.0} ($13/14$ birational
+infinity-free polynomial subsystems $100\%$ complete in $\le 2\,\text{ms}$ each),
+\texttt{pandroots~0.31.0} ($78/78$ generating polynomials certified complete in $1\,\text{ms}$ total,
+max disc radius $7.36\times 10^{-13}$), and $250$-digit \texttt{mpmath} polishing
+(worst residual $1.05\times 10^{-250}$).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Context}\label{sec:intro}
+
+Relative equilibria (uniformly rotating ``vortex crystals'') of $N$ planar point vortices
+with circulations $\Gamma_1, \dots, \Gamma_N \in \R \setminus \{0\}$ and angular velocity
+$\omega \neq 0$ are governed by the rational algebraic system~\eqref{eq:vortex-abs},
+originally introduced by Helmholtz, Kirchhoff, and Thomson~\cite{Thomson1883} and extensively
+surveyed by Aref, Newton, Stremler, Tokieda, and Vainchtein~\cite{Aref2003}.
+Unlike Newtonian gravitational central configurations, whose force law involves irrational
+distances $r_{ij}^{-3} = ((x_i - x_j)^2 + (y_i - y_j)^2)^{-3/2}$, the planar $N$-vortex
+equations~\eqref{eq:vortex-abs} are \emph{purely rational}: in real Cartesian coordinates
+$z_i = x_i + \mathrm{i} y_i$,
+\begin{equation}\label{eq:vortex-real}
+  \sum_{j \neq i} \frac{\Gamma_j (x_i - x_j)}{(x_i - x_j)^2 + (y_i - y_j)^2} = \omega x_i,
+  \qquad
+  \sum_{j \neq i} \frac{\Gamma_j (y_i - y_j)}{(x_i - x_j)^2 + (y_i - y_j)^2} = \omega y_i.
+\end{equation}
+This structural simplicity makes planar point vortices an ideal arena for certified polynomial
+root-finding and machine-checked formalization.
+
+\subsection{State of the Art and Scope Honesty}
+
+Substantial progress has recently been made on finiteness and enumeration of planar $N$-vortex
+relative equilibria. Hampton and Moeckel~\cite{HamptonMoeckel2009} established finiteness for
+$N=4$ generic circulations using BKK bounds; Yu and Zhu~\cite{YuZhu2025} proved generic
+finiteness for $N=5$; and very recently Xue~\cite{Xue2026} proved a generic upper bound of at
+most $N^{2N}$ relative equilibria for all $N$.
+For identical vortices ($\Gamma_i = 1$, $\omega = 1$), Aref and Vainchtein~\cite{ArefVainchtein1998}
+discovered in \emph{Nature} the first strictly asymmetric ($C_1$) vortex crystal at $N = 8$,
+and Faug\`ere and Svartz~\cite{FaugereSvartz2012} used Gr\"obner bases to enumerate symmetric
+equilibria (real generating polynomial $p \in \R[z]$) up to $N = 8$, while numerical catalogs
+of Aref et al.~\cite{Aref2003} report $5, 8, 12, 19, 35$ similarity classes ($O(2)\times S_N$)
+for $N = 5, 6, 7, 8, 9$, respectively.
+
+We state the exact logical boundary of our results transparently:
+\begin{itemize}
+  \item For $N = 3$ identical vortices, our Lean~4 theorem \texttt{complete\_classification\_N3}
+    is a \textbf{100\% unconditional completeness proof} over all of $\C^3$: no other complex
+    solution exists besides the equilateral triangle $D_3$ and collinear $H_3$.
+  \item For our 13 birational infinity-free polynomial subsystems solved by
+    \texttt{pandsysroots~0.34.0}, completeness (\texttt{cert == bound}) certifies all complex
+    solutions of each subsystem without homotopy continuation.
+  \item For $N = 5, 6, 7, 8, 9$ in Lean~4, our theorems are \textbf{rigorous existence,
+    nondegeneracy, pairwise distinctness, chirality, and open-neighborhood persistence lower
+    bounds} matching the full known census ($5, 8, 12, 19/20, 35/39$); global non-existence
+    of hypothetical undiscovered asymmetric configurations at $N \ge 5$ is not claimed inside
+    the Lean~4 kernel.
+\end{itemize}
+
+\section{Exact All-$N$ Theory and Degeneracies in Lean 4}\label{sec:exact}
+
+All definitions and theorems in this section are formalized in
+\texttt{PlanarVortex/VortexModel.lean}, \texttt{PlanarVortex/ExactFamilies.lean}, and
+\texttt{PlanarVortex/PositiveGrowthAllN.lean} with zero numerical input.
+
+\begin{theorem}[Conservation Laws, Noether Reduction, and Generating Polynomial]\label{thm:model}
+For every $N \in \N$, every $\Gamma : \mathrm{Fin}\,N \to \R$, and every $\omega \in \R$:
+\begin{enumerate}
+  \item \emph{(Real--Complex Equivalence, \texttt{isRealVortexRE\_iff\_isComplexVortexRE})}
+    Equation~\eqref{eq:vortex-real} holds if and only if~\eqref{eq:vortex-abs} holds for
+    $z_i = x_i + \mathrm{i} y_i$.
+  \item \emph{(Universal Conservation Laws, \texttt{vortexRE\_centroid}, \texttt{vortexRE\_angular\_inertia})}
+    Every solution satisfies $\omega \sum_{i=1}^N \Gamma_i z_i = 0$ and
+    $\omega \sum_{i=1}^N \Gamma_i |z_i|^2 = \frac{1}{2} \sum_{i \neq j} \Gamma_i \Gamma_j$.
+    In particular, for identical vortices ($\Gamma_i = \omega = 1$), $\sum_{i=1}^N |z_i|^2 = N(N-1)/2$.
+  \item \emph{(Exact $(2N-1) \to 2N$ Gauge Reconstruction, \texttt{reconstruct\_2N\_from\_2N\_minus\_1})}
+    The rotational Noether identity $\sum_{i=1}^N \Gamma_i (x_i F_{y,i} - y_i F_{x,i}) \equiv 0$
+    holds identically for every collision-free configuration. Consequently, fixing rotational
+    gauge $y_0 = 0$ with $x_0 \neq 0$ and $\Gamma_0 \neq 0$, the remaining equation $F_{y,0} = 0$
+    follows automatically from the other $2N - 1$ equations.
+  \item \emph{(Generating-Polynomial Equivalence, \texttt{identical\_complexVortexRE\_iff\_genPoly})}
+    For pairwise distinct $z_1, \dots, z_N \in \C$ and $p(z) = \prod_{i=1}^N (z - z_i)$,
+    $z$ is an identical-vortex relative equilibrium ($\Gamma_i = \omega = 1$) if and only if
+    $p''(z_i) = 2 \bar{z}_i p'(z_i)$ for every $i = 1, \dots, N$.
+\end{enumerate}
+\end{theorem}
+
+Using the generating-polynomial characterization directly ($p(z) = z^N - R^N$ and
+$p(z) = z(z^M - R^M)$), the classical polygonal families follow in a few lines for all $N$:
+
+\begin{theorem}[Polygonal Families and Exact Kelvin--Thomson Degeneracies]\label{thm:families}
+Let $\zeta_N = \exp(2\pi \mathrm{i}/N)$.
+\begin{enumerate}
+  \item \emph{(\texttt{regularPolygon\_isComplexVortexRE}, \texttt{centeredPolygon\_isComplexVortexRE})}
+    For every $N \ge 2$, the regular $N$-gon $z_k = \sqrt{(N-1)/2}\,\zeta_N^k$ is a relative
+    equilibrium; for every $M \ge 2$ ($N = M + 1 \ge 3$), the centered $M$-gon
+    ($z_0 = 0$, $z_{k+1} = \sqrt{(M+1)/2}\,\zeta_M^k$) is a relative equilibrium.
+  \item \emph{(Universal Second-Order Mode Sum, \texttt{unit\_root\_second\_order\_sum})}
+    For every $N \ge 2$ and every integer $1 \le p \le N$,
+    \begin{equation}\label{eq:mode-sum}
+      \sum_{j=1}^{N-1} \frac{1 - \zeta_N^{pj}}{(1 - \zeta_N^j)^2} = \frac{(p - 2)(p - N)}{2}.
+    \end{equation}
+  \item \emph{(Kelvin--Thomson $N=7$ and Centered-Nonagon $N=10$ Degeneracies)}
+    Let $L_z(\delta z)_i = -\sum_{j \neq i} \frac{\delta z_i - \delta z_j}{(z_i - z_j)^2} - \overline{\delta z_i}$
+    be the complex linearized equilibrium operator.
+    At the regular heptagon ($N = 7$, \texttt{regularHeptagon\_linearly\_degenerate}), the
+    explicit nonzero non-rotational mode $\delta z_k = \zeta_7^{4k} + \zeta_7^{5k}$ satisfies
+    $L_z(\delta z) = 0$.
+    At the centered nonagon ($N = 10$, \texttt{centeredNonagon\_linearly\_degenerate}), the
+    explicit nonzero non-rotational mode $\delta z_0 = 0$,
+    $\delta z_{k+1} = \zeta_9^{5k} + \zeta_9^{6k}$ satisfies $L_z(\delta z) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch of~\eqref{eq:mode-sum}]
+Denote the left-hand side by $S_N(p)$. Pairing $j$ with $N - j$ evaluates $S_N(1) = (N-1)/2$
+and $S_N(2) = 0$. For $2 \le p < N$, the second difference cancels the denominator completely:
+\[
+  S_N(p+1) - 2 S_N(p) + S_N(p-1)
+  = \sum_{j=1}^{N-1} \frac{-\zeta_N^{(p-1)j}(\zeta_N^j - 1)^2}{(1 - \zeta_N^j)^2}
+  = -\sum_{j=1}^{N-1} \zeta_N^{(p-1)j} = 1.
+\]
+Strong induction on $p$ yields~\eqref{eq:mode-sum}.
+For $N = 7$ ($R^2 = 3$), modes $p \in \{4, 5\}$ give $-\frac{(p-2)(p-7)}{2 R^2} = \frac{3}{3} = 1$
+and satisfy $\overline{\zeta_7^{4k}} = \zeta_7^{3k} = \zeta_7^{(5-2)k}$; for $N = 10$
+($M = 9, R^2 = 5$), modes $p \in \{5, 6\}$ give $\frac{6 - 1}{5} = 1$ after adding the
+center-vortex contribution.
+\end{proof}
+
+\begin{theorem}[Unconditional $N = 3$ Classification, \texttt{complete\_classification\_N3}]\label{thm:n3}
+Every complex solution $z \in \C^3$ of~\eqref{eq:vortex-abs} with $\Gamma_i = \omega = 1$ is
+either an equilateral triangle ($|z_i|^2 = 1$ for all $i$, $\sum z_i = 0$, $e_2 = 0$) or
+collinear ($z_a = 0$, $z_b = -z_c$, $|z_b|^2 = 3/2$).
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Writing $p(z) = z^3 + e_2 z + e_3$, Theorem~\ref{thm:model}(4) multiplied by $z_i$ yields
+$3 z_i^2 (1 - |z_i|^2) = |z_i|^2 e_2$. If $e_2 = 0$, then $|z_i|^2 = 1$ for all $i$ (equilateral).
+If $e_2 \neq 0$ and all $z_i \neq 0$, choose $u \in \C$ with $u^2 = e_2$ and set $w_i = z_i / u$.
+Then $w_i^2 = |z_i|^2 / (3(1 - |z_i|^2)) \in \R \setminus \{0\}$, so each $w_i$ is either purely
+real ($|z_i|^2 < 1$) or purely imaginary ($|z_i|^2 > 1$). Since $w_0 + w_1 + w_2 = 0$, all three
+must lie on the same axis, forcing either $\sum |z_i|^2 < 3$ or $\sum |z_i|^2 > 3$, contradicting
+$\sum |z_i|^2 = 3$. Hence some $z_a = 0$, giving the collinear solution $H_3$.
+\end{proof}
+
+\section{All-$N$ Positive-Circulation Theorems}\label{sec:positive}
+
+For arbitrary strictly positive circulations $\Gamma \in \R_{>0}^N$, we formalize two universal
+results in \texttt{PlanarVortex/PositiveGrowthAllN.lean}:
+
+\begin{theorem}[Hyperbolic Outer Stagnation Saddles, \texttt{outer\_stagnation\_S\_gt\_one}]\label{thm:saddle}
+Let $N \ge 2$, $\Gamma_1, \dots, \Gamma_N > 0$, and let $x \in \R^N$ be any collinear relative
+equilibrium of~\eqref{eq:vortex-real} with $\omega = 1$. At every outer real stagnation point
+$x^* > \max_j x_j$ satisfying $\sum_{j=1}^N \frac{\Gamma_j}{x^* - x_j} = x^*$,
+\[
+  S := \sum_{j=1}^N \frac{\Gamma_j}{(x^* - x_j)^2} > 1,
+\]
+and hence the rotating-frame streamfunction Hessian determinant $1 - S^2$ is strictly negative.
+\end{theorem}
+
+\begin{proof}
+Set $d_j = x^* - x_j > 0$ and $G = \sum_j \Gamma_j > 0$. Since $\sum_j \Gamma_j x_j = 0$, we
+have $\sum_j \Gamma_j d_j = G x^*$. Because $N \ge 2$ and $x_0 \neq x_1$, the strict weighted
+Cauchy--Schwarz inequality gives
+$G^2 = (\sum_j \Gamma_j)^2 < (\sum_j \Gamma_j / d_j)(\sum_j \Gamma_j d_j) = x^* (G x^*) = G (x^*)^2$,
+so $G < (x^*)^2$. A second Cauchy--Schwarz application yields
+$(x^*)^2 = (\sum_j \Gamma_j / d_j)^2 \le G \sum_j \Gamma_j / d_j^2 = G S$.
+Thus $G < G S$, whence $S > 1$.
+\end{proof}
+
+\begin{theorem}[Moulton--O'Neil--Aref $N!$ Theorem for Planar Vortices, \texttt{collinear\_exact\_factorial\_all\_N}]\label{thm:moulton}
+For every $N \ge 2$ and every strictly positive circulation vector $\Gamma \in \R_{>0}^N$,
+every one of the $N!$ ordering chambers $\{x \in \R^N : x_{\sigma(0)} < \dots < x_{\sigma(N-1)}\}$
+($\sigma \in S_N$) contains a \textbf{unique} collinear relative equilibrium of~\eqref{eq:vortex-real}
+with $\omega = 1$. Consequently, there exist at least $N!$ distinct labeled collinear relative
+equilibria (and at least $N!/2$ up to $SO(2)$ rotation) for every $\Gamma \in \R_{>0}^N$.
+\end{theorem}
+
+In Lean~4, existence is proved by minimizing the continuous logarithmic-harmonic potential
+$V_\Gamma(x) = \frac{1}{2}\sum_i \Gamma_i x_i^2 - \frac{1}{2}\sum_{i \neq j} \Gamma_i \Gamma_j \log|x_i - x_j|$
+over an explicit compact interior sub-box $K \subset \R^N$ whose boundary strictly exceeds
+$V_\Gamma(x^{(0)}) + 1$; uniqueness is proved algebraically in 10 lines by symmetrizing
+$\sum_i \Gamma_i (x_i - y_i)(F_{x,i}(x) - F_{x,i}(y)) = 0$ using $(x_i - x_j)(y_i - y_j) > 0$.
+
+\section{Homotopy-Free Polynomial Subsystem Certification}\label{sec:rust}
+
+In \texttt{src/main.rs}, we combine our Rust polynomial solvers \texttt{pandsysroots~0.34.0}
+(homotopy-free multivariate BKK/subdivision certification) and \texttt{pandroots~0.31.0}
+(certified complex univariate root isolation).
+
+For concentric dihedral 2-ring equilibria ($k$ vortices at radius $r_1$, $k$ vortices at radius
+$r_2$, optionally $c \in \{0, 1\}$ center vortex, staggered $s = +1$ or aligned $s = -1$), naive
+polynomial formulations suffer from high-multiplicity roots at $r_1 = r_2 = 0$ and roots at
+infinity along $q^m + s = 0$. Introducing the birational infinity-free coordinates
+$u = r_1^2$, $q = r_2/r_1$ ($m = k$, odd $k$) or $q = r_2^2/r_1^2$ ($m = k/2$, even $k$), and
+$t = u(q^m + s)$ eliminates every root at infinity and every collision factor, yielding a sparse
+two-variable system whose BKK bound equals the exact finite complex root count.
+Table~\ref{tab:pandsysroots} summarizes all 14 benchmarks executed in \texttt{cargo test --release}:
+13/14 subsystems attain $100\%$ certified completeness (\texttt{cert == bound}) in $0.000$--$0.002\,\text{s}$
+each, with literal vortex residuals $\le 1.29 \times 10^{-14}$.
+
+\begin{table}[ht]
+\centering
+\caption{Homotopy-free \texttt{pandsysroots~0.34.0} polynomial subsystem benchmarks across $N = 3 \dots 10$.}
+\label{tab:pandsysroots}
+\small
+\begin{tabular}{@{}llrrrlr@{}}
+\toprule
+ID & Subsystem & Cert/Bound & Complete & Real Sols & Max Vortex Res. & Time (s) \\
+\midrule
+B01 & $N=3$ exact resultant $(e_2, t)$ & $4/4$ & \textbf{true} & 2 & $2.22 \times 10^{-16}$ & $0.001$ \\
+B02 & $N=4$ even-quartic resultant $(w, t)$ & $4/4$ & \textbf{true} & 3 & $1.29 \times 10^{-14}$ & $0.000$ \\
+B03 & $N=5$ collinear Hermite $H_5$ & $3/3$ & \textbf{true} & 1 & $7.77 \times 10^{-16}$ & $0.000$ \\
+B04 & $N=6$ $D_3$ open staggered $(t,q)$ & $5/5$ & \textbf{true} & 0 & --- & $0.001$ \\
+B05 & $N=6$ $D_3$ open aligned $(t,q)$ & $5/5$ & \textbf{true} & 1 & $7.11 \times 10^{-16}$ & $0.001$ \\
+B06 & $N=7$ $D_3$ centered staggered $(t,q)$ & $5/5$ & \textbf{true} & 0 & --- & $0.001$ \\
+B07 & $N=7$ $D_3$ centered aligned $(t,q)$ & $5/5$ & \textbf{true} & 1 & $6.48 \times 10^{-16}$ & $0.001$ \\
+B08 & $N=8$ $D_4$ open staggered $(t,q)$ & $3/3$ & \textbf{true} & 1 & $4.97 \times 10^{-16}$ & $0.000$ \\
+B09 & $N=8$ $D_4$ open aligned $(t,q)$ & $3/3$ & \textbf{true} & 1 & $4.65 \times 10^{-16}$ & $0.001$ \\
+B10 & $N=9$ $D_4$ centered staggered $(t,q)$ & $3/3$ & \textbf{true} & 0 & --- & $0.000$ \\
+B11 & $N=9$ $D_4$ centered aligned $(t,q)$ & $3/3$ & \textbf{true} & 1 & $5.42 \times 10^{-16}$ & $0.000$ \\
+B12 & $N=10$ $D_5$ open staggered $(t,q)$ & $7/7$ & \textbf{true} & 1 & $9.16 \times 10^{-16}$ & $0.000$ \\
+B13 & $N=10$ $D_5$ open aligned $(t,q)$ & $7/7$ & \textbf{true} & 1 & $8.01 \times 10^{-16}$ & $0.002$ \\
+B14 & $N=6$ $D_2$ rect+axis ratio (3 vars) & $5/30$ & false & 1 & $2.48 \times 10^{-16}$ & $0.156$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition, \texttt{pandroots~0.31.0} certifies $100\%$ complete, simple, isolated complex root
+discs of the generating polynomial $p(z) = \prod_{i=1}^N (z - z_i)$ for all $78/78$ nondegenerate
+crystals across $N = 5, 6, 7, 8, 9$ in $0.001\,\text{s}$ total, with maximum certified disc radius
+$7.36 \times 10^{-13}$, maximum literal vortex residual $9.99 \times 10^{-14}$, and maximum
+generating-polynomial residual $\max_i |p''(z_i)/(2p'(z_i)) - \bar{z}_i| \le 2.85 \times 10^{-13}$.
+
+\section{Pure Lean 4 Certified Atlas, Chirality, and Persistence for $N = 5, 6, 7, 8, 9$}\label{sec:atlas}
+
+In \texttt{PlanarVortex/GaugeCert.lean}, we build a single generic all-$N$ pure-integer
+$(2N-1)$-DOF Krawczyk--Banach certifier (\texttt{VortexCert N}, validated purely by
+\texttt{decide +kernel}). Because~\eqref{eq:vortex-real} contains no square roots, interval
+enclosures of $1/r_{ij}^2$ require only two integer multiplications
+($w_{\mathrm{lo}} r_{\mathrm{hi}}^2 \le 1 \le w_{\mathrm{hi}} r_{\mathrm{lo}}^2$), and the
+analytical $(2N-1)\times(2N-1)$ Jacobian uses only two rational pair kernels
+$J_{xx} = (dy^2 - dx^2)/r^4$ and $J_{xy} = -2 dx\,dy/r^4$.
+
+Crucially, \texttt{VortexCert.valid} enforces \emph{quarter-contraction} ($\le 1/4$) and
+\emph{quarter-step} ($\le \delta/4$) bounds at $\Gamma = \mathbf{1}$. Theorem
+\texttt{certify\_vortex\_persist} then absorbs arbitrary circulation perturbations
+$|\Gamma_j - 1| \le \varepsilon$ into the remaining $1/4$ headroom inside the \emph{exact same}
+certified box $\mathrm{closedBox}(x_0, \delta)$.
+
+\begin{theorem}[Distinct-Radii Criterion for Asymmetry and Chirality, \texttt{asymmetric\_and\_chiral\_of\_distinct\_radii}]\label{thm:chiral}
+If $(x, y) \in (\R^2)^N$ has pairwise strictly distinct squared radii $r_i^2 = x_i^2 + y_i^2$
+and two indices $a, b$ with $x_a y_b - y_a x_b \neq 0$, then $(x, y)$ is simultaneously
+strictly asymmetric ($|O(2)| = 1$, trivial point group $C_1$) and strictly chiral
+(not properly similar to $(x, -y)$ under $SO(2) \times S_N$).
+\end{theorem}
+
+Remarkably, all five asymmetric $C_1$ crystals at $N = 8$ and $N = 9$ have pairwise distinct
+squared radii separated by at least $7.13 \times 10^{-3}$ (over $10^4\times$ larger than our
+box radius $\delta \le 10^{-6}$), and across all $78$ crystals, the squared-radius multiset
+alone separates every single pair modulo $O(2)\times S_N$ via a rational pigeonhole cut
+(\texttt{not\_isSimilar\_of\_radSq\_cut}, minimum gap $2.89 \times 10^{-2}$ at the famous
+$N=7$ close pair $V_{7,08}/V_{7,09}$).
+
+\begin{theorem}[Certified Atlases, Chirality, and Open-Neighborhood Persistence for $N = 5..9$]\label{thm:atlas}
+The Lean~4 theorems \texttt{atlas\_N5\_certified\_and\_persistent} through
+\texttt{atlas\_N9\_certified\_chiral\_and\_persistent} establish:
+\begin{enumerate}
+  \item For each $N \in \{5, 6, 7, 8, 9\}$, there exists an explicit $\varepsilon_N > 0$ such
+    that for \textbf{every} circulation vector $\Gamma \in \R_{>0}^N$ with
+    $\max_j |\Gamma_j - 1| \le \varepsilon_N$, equation~\eqref{eq:vortex-real} ($\omega = 1$)
+    admits at least $5, 8, 11, 19, 35$ pairwise non-similar ($O(2)\times S_N$) nondegenerate
+    relative equilibria, respectively.
+  \item At $N = 7$ and $\Gamma = \mathbf{1}$, adjoining the exact degenerate regular heptagon
+    $D_7$ yields $12$ pairwise non-similar relative equilibria, formally separating the close
+    pair $V_{7,08}$ ($C_s$) and $V_{7,09}$ ($D_3$) whose Hamiltonian energies differ by only
+    $7.2847822155212 \times 10^{-6}$.
+  \item At $N = 8$, for every $\Gamma \in B_{\varepsilon_8}(\mathbf{1})$, Aref and Vainchtein's
+    crystal $V_{8,14}$ is strictly asymmetric ($C_1$) and strictly chiral, yielding at least
+    $19$ $O(2)$-classes and $\mathbf{20}$ oriented $SO(2)$-classes.
+  \item At $N = 9$, for every $\Gamma \in B_{\varepsilon_9}(\mathbf{1})$, all four crystals
+    $V_{9,06}, V_{9,14}, V_{9,23}, V_{9,29}$ are strictly asymmetric ($C_1$) and strictly
+    chiral, yielding at least $35$ $O(2)$-classes and $\mathbf{39}$ oriented $SO(2)$-classes.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of the pure Lean~4 certified atlas, 250-digit \texttt{mpmath} verification,
+chiral $C_1$ crystals, and Hamiltonian spectral stability across $N = 5, 6, 7, 8, 9$.}
+\label{tab:atlas}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rrrrrrll@{}}
+\toprule
+$N$ & Nondeg. & Total ($\Gamma=\mathbf{1}$) & $C_1$ Chiral & $SO(2)$ Pert. & Max Contr. & 250-dig. Res. & Spectrally Stable \\
+\midrule
+5 & 5  & 5  & 0 & $\ge 5$  & $0.0274$ & $2.62 \times 10^{-251}$ & $V_{5,01}(D_5), V_{5,02}(D_4)$ \\
+6 & 8  & 8  & 0 & $\ge 8$  & $0.0129$ & $7.00 \times 10^{-251}$ & $V_{6,01}(D_5), V_{6,02}(D_6)$ \\
+7 & 11 & 12 & 0 & $\ge 11$ & $0.1593$ & $7.20 \times 10^{-251}$ & $V_{7,01}(D_6)$ (+ deg. $D_7$) \\
+8 & 19 & 19 & 1 & $\ge 20$ & $0.1151$ & $7.10 \times 10^{-251}$ & $V_{8,01}(D_7)$ \\
+9 & 35 & 35 & 4 & $\ge 39$ & $0.1011$ & $1.05 \times 10^{-250}$ & $V_{9,01}(D_8), V_{9,02}(C_s)$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:atlas} summarizes the complete certified atlas, including the 250-digit
+\texttt{mpmath} audit (\texttt{verify\_250digits.py}, worst residual $1.05 \times 10^{-250}$,
+worst centroid error $1.05 \times 10^{-250}$, worst inertia error $1.12 \times 10^{-249}$) and
+the eight spectrally stable crystals (notably including the non-polygonal $C_s$ stable crystal
+$V_{9,02}$ at $N = 9$).
+
+\section{Formal Soundness and Reproducibility}\label{sec:audit}
+
+Every theorem in \texttt{PlanarVortex} is audited in \texttt{PlanarVortex/Audit.lean} via
+\texttt{\#print axioms}, confirming that all 23 headline theorems depend exclusively on
+\texttt{[propext, Classical.choice, Quot.sound]}. Automated CI verifies the full Lean~4 build,
+a strict forbidden-token scan, the Rust \texttt{pandsysroots}/\texttt{pandroots} test suite,
+the 250-digit \texttt{mpmath} script, and \LaTeX{} PDF compilation.
+
+\begin{thebibliography}{9}
+
+\bibitem{ArefVainchtein1998}
+H.~Aref and D.~L.~Vainchtein,
+\emph{Asymmetric equilibrium patterns of point vortices},
+Nature \textbf{392} (1998), 769--770.
+
+\bibitem{Aref2003}
+H.~Aref, P.~K.~Newton, M.~A.~Stremler, T.~Tokieda, and D.~L.~Vainchtein,
+\emph{Vortex crystals},
+Adv. Appl. Mech. \textbf{39} (2003), 1--79.
+
+\bibitem{FaugereSvartz2012}
+J.-C.~Faug\`ere and J.~Svartz,
+\emph{Gr\"obner bases of ideals invariant under a commutative group: the non-modular case},
+in Proc. ISSAC 2012, ACM, 2012, 347--354.
+
+\bibitem{HamptonMoeckel2009}
+M.~Hampton and R.~Moeckel,
+\emph{Finiteness of stationary configurations of the four-vortex problem},
+Trans. Amer. Math. Soc. \textbf{361} (2009), 1317--1332.
+
+\bibitem{Thomson1883}
+J.~J.~Thomson,
+\emph{A Treatise on the Motion of Vortex Rings},
+Macmillan, London, 1883.
+
+\bibitem{Xue2026}
+J.~Xue,
+\emph{Finiteness and upper bounds for planar $N$-vortex relative equilibria},
+arXiv:2611.19478, November 2026.
+
+\bibitem{YuZhu2025}
+X.~Yu and S.~Zhu,
+\emph{Finiteness of relative equilibria of the five-vortex problem},
+Math. Ann. (2025).
+
+\end{thebibliography}
+
+\end{document}
